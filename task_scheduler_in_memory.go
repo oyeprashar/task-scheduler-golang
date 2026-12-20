@@ -1,8 +1,7 @@
-package task_scheduler_golang
+package main
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 )
@@ -19,30 +18,42 @@ func NewInMemoryTaskScheduler(maxSize int) *InMemoryScheduler {
 	}
 }
 
-func (ins *InMemoryScheduler) ScheduleTask(task *task, time time.Time) error {
+/*
 
-	if len(*ins.taskQueue) == ins.maxSize {
-		return errors.New("queue is full")
-	}
+	Add the logic to actually run the scheduled tasks
+*/
 
-	*ins.taskQueue = append(*ins.taskQueue, task)
+func (ins *InMemoryScheduler) ScheduleTask(task *task, scheduledTime time.Time) error {
+	ins.ScheduleTaskTimeAfter(task, scheduledTime)
 	return nil
 }
 
-func (ins *InMemoryScheduler) run(task *task) error {
+func (ins *InMemoryScheduler) ScheduleTaskTimeAfter(task *task, scheduledTime time.Time) {
+
+	task.status = "scheduled"
+	seconds := time.Now().Sub(scheduledTime)
+
+	go time.AfterFunc(seconds, func() {
+		ins.run(task)
+	})
+
+	fmt.Println("successfully scheduled")
+
+}
+
+func (ins *InMemoryScheduler) run(task *task) {
+
+	task.status = "done"
 
 	switch task.requiredWorker {
 	case 1:
 		sayHelloWithName(task.payload)
 
 	default:
-
-		// this should be logged and alert should be set over such errors
-		errors.New("invalid worker id provided")
+		fmt.Println("log the details of the task and have alerting over this. CRITICAL")
 
 	}
 
-	return nil
 }
 
 func sayHelloWithName(payload string) {
@@ -52,7 +63,10 @@ func sayHelloWithName(payload string) {
 
 	if err != nil {
 		// log this error as there is no place to return this
+		fmt.Println("[[sayHelloWithName] Error while unmarshalling payload :", err)
+		return
 	}
 
+	// some actual work being done using the payload
 	fmt.Println("hello ", greetingPayload.Name)
 }

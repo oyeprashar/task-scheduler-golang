@@ -1,7 +1,7 @@
-package task_scheduler_golang
+package main
 
 import "time"
 
 type Scheduler interface {
-	ScheduleTask(task any, time time.Time) error
+	ScheduleTask(task *task, scheduledTime time.Time) error
 }

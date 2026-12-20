@@ -1,11 +1,10 @@
-package task_scheduler_golang
+package main
 
 type task struct {
-	status int
-	payload string
+	status         string
+	payload        string
 	requiredWorker int
 }
-
 
 type helloGreetingPayload struct {
 	Name string `json:"name"`
