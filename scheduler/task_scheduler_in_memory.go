@@ -1,4 +1,4 @@
-package main
+package scheduler
 
 import (
 	"encoding/json"
@@ -7,13 +7,13 @@ import (
 )
 
 type InMemoryScheduler struct {
-	taskQueue *[]*task
+	taskQueue *[]*Task
 	maxSize   int
 }
 
 func NewInMemoryTaskScheduler(maxSize int) *InMemoryScheduler {
 	return &InMemoryScheduler{
-		taskQueue: &[]*task{},
+		taskQueue: &[]*Task{},
 		maxSize:   maxSize,
 	}
 }
@@ -23,14 +23,14 @@ func NewInMemoryTaskScheduler(maxSize int) *InMemoryScheduler {
 	Add the logic to actually run the scheduled tasks
 */
 
-func (ins *InMemoryScheduler) ScheduleTask(task *task, scheduledTime time.Time) error {
+func (ins *InMemoryScheduler) ScheduleTask(task *Task, scheduledTime time.Time) error {
 	ins.ScheduleTaskTimeAfter(task, scheduledTime)
 	return nil
 }
 
-func (ins *InMemoryScheduler) ScheduleTaskTimeAfter(task *task, scheduledTime time.Time) {
+func (ins *InMemoryScheduler) ScheduleTaskTimeAfter(task *Task, scheduledTime time.Time) {
 
-	task.status = "scheduled"
+	task.Status = "scheduled"
 	seconds := scheduledTime.Sub(time.Now())
 
 	time.AfterFunc(seconds, func() {
@@ -38,27 +38,25 @@ func (ins *InMemoryScheduler) ScheduleTaskTimeAfter(task *task, scheduledTime ti
 	})
 
 	fmt.Println("successfully scheduled")
-
 }
 
-func (ins *InMemoryScheduler) run(task *task) {
+func (ins *InMemoryScheduler) run(task *Task) {
 
-	task.status = "done"
+	task.Status = "done"
 
-	switch task.requiredWorker {
+	switch task.RequiredWorker {
 	case 1:
-		sayHelloWithName(task.payload)
+		sayHelloWithName(task.Payload)
 
 	default:
 		fmt.Println("log the details of the task and have alerting over this. CRITICAL")
 
 	}
-
 }
 
 func sayHelloWithName(payload string) {
 
-	var greetingPayload helloGreetingPayload
+	var greetingPayload HelloGreetingPayload
 	err := json.Unmarshal([]byte(payload), &greetingPayload)
 
 	if err != nil {
