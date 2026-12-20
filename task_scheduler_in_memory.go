@@ -31,7 +31,7 @@ func (ins *InMemoryScheduler) ScheduleTask(task *task, scheduledTime time.Time) 
 func (ins *InMemoryScheduler) ScheduleTaskTimeAfter(task *task, scheduledTime time.Time) {
 
 	task.status = "scheduled"
-	seconds := time.Now().Sub(scheduledTime)
+	seconds := scheduledTime.Sub(time.Now())
 
 	go time.AfterFunc(seconds, func() {
 		ins.run(task)

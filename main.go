@@ -20,10 +20,12 @@ func main() {
 		requiredWorker: 1,
 	}
 
-	err = scheduler.ScheduleTask(&newTask, time.Now().Add(2*time.Second))
+	err = scheduler.ScheduleTask(&newTask, time.Now().Add(3*time.Second))
 
 	if err != nil {
 		panic(err)
 	}
+
+	time.Sleep(4 * time.Second)
 
 }
